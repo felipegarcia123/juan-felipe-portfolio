@@ -8,7 +8,9 @@ Each project has one authentic screenshot, configured as `heroImage` in `data/pr
 | Vendor Performance Analysis | `vendor-performance-analysis/overview.png` | 2450 × 1464 | light |
 | Stock ETL Pipeline | `stock-etl-pipeline/overview.png` | 3412 × 1960 | dark |
 | Medical Chatbot with LLMs | `medical-chatbot/overview.png` | 1556 × 1102 | light |
-| Bank Loan Analysis | `bank-loan-analysis/overview.png` | 2614 × 1438 | dark |
+| Bank Loan Analysis (hero: Summary page) | `bank-loan-analysis/summary.png` | 1331 × 738 | dark |
+| Bank Loan Analysis (gallery: Overview page) | `bank-loan-analysis/report-overview.png` | 1326 × 745 | dark |
+| Bank Loan Analysis (gallery: Details page) | `bank-loan-analysis/details.png` | 2614 × 1438 | dark |
 
 The files are the original screenshots, renamed only. Never edit, crop, annotate or replace them with generated or fabricated project evidence. Remove sensitive information before supplying any media.
 
@@ -16,16 +18,13 @@ The files are the original screenshots, renamed only. Never edit, crop, annotate
 
 1. Put the file in `public/projects/<slug>/` (e.g. `overview.png`, or `detail-01.png` for gallery images).
 2. Read its real dimensions (`sips -g pixelWidth -g pixelHeight <file>` on macOS).
-3. Update the project's `heroImage` (or add to `gallery`) in `data/projects.ts`:
+3. Update the project's `heroImage` (or add to `gallery`) in `data/projects.ts`. Image files are shared; alt text and captions live in each locale's `copy` (`en` and `es`), and the build fails if they don't match:
 
 ```ts
-heroImage: {
-  src: "/projects/<slug>/overview.png",
-  alt: "Specific description of the screen and the information visible in it",
-  width: /* real width in px */,
-  height: /* real height in px */,
-  tone: "dark", // dominant background: "light" | "dark"
-  caption: "Optional verified context shown under the image",
+heroImage: { src: "/projects/<slug>/overview.png", width: /* px */, height: /* px */, tone: "dark" },
+copy: {
+  en: { heroImage: { alt: "Specific description of what is visible", caption: "Optional verified context" }, /* … */ },
+  es: { heroImage: { alt: "Descripción específica de lo visible", caption: "Contexto verificado opcional" }, /* … */ },
 },
 ```
 

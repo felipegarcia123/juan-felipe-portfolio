@@ -1,13 +1,8 @@
-// Pure validation shared by the contact Server Action and the form UI (limits, labels).
-export const contactReasons = [
-  { value: "job", label: "Job opportunity" },
-  { value: "freelance", label: "Freelance / project" },
-  { value: "collaboration", label: "Collaboration" },
-  { value: "networking", label: "Networking" },
-  { value: "other", label: "Other" },
-] as const;
+// Pure validation shared by the contact Server Action and the form UI (limits, reason values).
+// Validation returns error codes; the action maps them to locale-specific messages.
+export const contactReasons = ["job", "freelance", "collaboration", "networking", "other"] as const;
 
-export type ContactReason = (typeof contactReasons)[number]["value"];
+export type ContactReason = (typeof contactReasons)[number];
 export type ContactField = "name" | "email" | "reason" | "message";
 export type ContactValues = Record<ContactField, string>;
 export type ContactInput = { name: string; email: string; reason: ContactReason; message: string };
@@ -29,28 +24,35 @@ export function readContactValues(formData: FormData): ContactValues {
   return { name: text(formData, "name"), email: text(formData, "email"), reason: text(formData, "reason"), message: text(formData, "message") };
 }
 
-export function reasonLabel(reason: ContactReason) {
-  return contactReasons.find((option) => option.value === reason)?.label ?? "Other";
+
+export type ContactErrorCode =
+  | "nameRequired" | "nameTooLong" | "nameSingleLine"
+  | "emailRequired" | "emailInvalid"
+  | "reasonRequired"
+  | "messageTooShort" | "messageTooLong";
+
+export function isContactReason(value: string): value is ContactReason {
+  return (contactReasons as readonly string[]).includes(value);
 }
 
 export function validateContact(values: ContactValues):
   | { ok: true; data: ContactInput }
-  | { ok: false; errors: Partial<Record<ContactField, string>> } {
-  const errors: Partial<Record<ContactField, string>> = {};
+  | { ok: false; errors: Partial<Record<ContactField, ContactErrorCode>> } {
+  const errors: Partial<Record<ContactField, ContactErrorCode>> = {};
   const { name, email, reason, message } = values;
 
-  if (name.length < contactLimits.name.min) errors.name = "Please enter your name.";
-  else if (name.length > contactLimits.name.max) errors.name = `Name must be ${contactLimits.name.max} characters or fewer.`;
-  else if (/[\r\n]/.test(name)) errors.name = "Name must be a single line.";
+  if (name.length < contactLimits.name.min) errors.name = "nameRequired";
+  else if (name.length > contactLimits.name.max) errors.name = "nameTooLong";
+  else if (/[\r\n]/.test(name)) errors.name = "nameSingleLine";
 
-  if (!email) errors.email = "Please enter your email address.";
-  else if (email.length > contactLimits.email.max || !emailPattern.test(email) || /[\r\n]/.test(email)) errors.email = "Please enter a valid email address.";
+  if (!email) errors.email = "emailRequired";
+  else if (email.length > contactLimits.email.max || !emailPattern.test(email) || /[\r\n]/.test(email)) errors.email = "emailInvalid";
 
-  if (!contactReasons.some((option) => option.value === reason)) errors.reason = "Please choose a reason for contact.";
+  if (!isContactReason(reason)) errors.reason = "reasonRequired";
 
-  if (message.length < contactLimits.message.min) errors.message = `Please write at least ${contactLimits.message.min} characters.`;
-  else if (message.length > contactLimits.message.max) errors.message = `Message must be ${contactLimits.message.max} characters or fewer.`;
+  if (message.length < contactLimits.message.min) errors.message = "messageTooShort";
+  else if (message.length > contactLimits.message.max) errors.message = "messageTooLong";
 
-  if (Object.keys(errors).length) return { ok: false, errors };
-  return { ok: true, data: { name, email, reason: reason as ContactReason, message } };
+  if (Object.keys(errors).length || !isContactReason(reason)) return { ok: false, errors };
+  return { ok: true, data: { name, email, reason, message } };
 }

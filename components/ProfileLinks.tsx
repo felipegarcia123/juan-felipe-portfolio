@@ -1,29 +1,27 @@
 import Link from "next/link";
 import { profile } from "@/data/profile";
+import { getCvHref } from "@/lib/cv";
+import { localePath, type Dictionary, type Locale } from "@/lib/i18n";
 import { Arrow } from "./Arrow";
 
-type ProfileLink = { label: string; href: string; kind: "external" | "email" | "download" };
+type Props = { locale: Locale; dict: Dictionary; includeEmail?: boolean; navigation?: boolean };
 
-/** Confirmed profile links only. Links without a configured value are omitted. */
-export function getProfileLinks({ includeEmail = false, includeCv = false } = {}): ProfileLink[] {
-  const { github, linkedin, email, cv } = profile.links;
-  const candidates: { label: string; href: string | null; kind: ProfileLink["kind"] }[] = [
-    { label: "GitHub", href: github, kind: "external" },
-    { label: "LinkedIn", href: linkedin, kind: "external" },
-    ...(includeEmail ? [{ label: "Email", href: email ? `mailto:${email}` : null, kind: "email" as const }] : []),
-    ...(includeCv ? [{ label: "Download CV", href: cv, kind: "download" as const }] : []),
-  ];
-  return candidates.filter((link): link is ProfileLink => Boolean(link.href));
-}
+export function ProfileLinks({ locale, dict, includeEmail = false, navigation = false }: Props) {
+  const external = { target: "_blank", rel: "noopener noreferrer" } as const;
+  const newTab = <span className="sr-only"> {dict.a11y.newTab}</span>;
+  const cvHref = getCvHref(locale);
 
-export function ProfileLinks({ includeEmail = false, navigation = false }: { includeEmail?: boolean; navigation?: boolean }) {
-  const links = getProfileLinks({ includeEmail, includeCv: !navigation });
-
-  return <div className="profile-links">{links.map(({ label, href, kind }) => (
-    <a key={label} href={href} className={kind === "download" ? "cv-link" : undefined}
-      {...(kind === "download" ? { download: true } : {})}
-      {...(kind === "external" ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-      {label}<Arrow diagonal={kind !== "download"} />{kind === "external" && <span className="sr-only"> (opens in new tab)</span>}
-    </a>
-  ))}{navigation && <Link className="nav-contact" href="/#contact">Contact <Arrow /></Link>}</div>;
+  return (
+    <div className="profile-links">
+      <a href={profile.links.github} {...external}>{dict.profile.github}<Arrow diagonal />{newTab}</a>
+      <a href={profile.links.linkedin} {...external}>{dict.profile.linkedin}<Arrow diagonal />{newTab}</a>
+      {includeEmail && <a href={`mailto:${profile.links.email}`}>{dict.profile.email}<Arrow diagonal /><span className="sr-only"> {profile.links.email}</span></a>}
+      {!navigation && (
+        <a href={cvHref} className="cv-link" download type="application/pdf" hrefLang={locale}>
+          {dict.profile.downloadCv}<span className="sr-only"> ({dict.profile.cvFormat})</span><Arrow />
+        </a>
+      )}
+      {navigation && <Link className="nav-contact" href={localePath(locale, "/#contact")}>{dict.nav.contact} <Arrow /></Link>}
+    </div>
+  );
 }
