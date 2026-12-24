@@ -16,11 +16,10 @@ export function Contact({ locale, dict }: { locale: Locale; dict: Dictionary }) 
   };
   return <section id="contact" className="contact section" aria-labelledby="contact-title"><div className="container contact-inner">
     <div className="contact-intro">
-      <p className="eyebrow">{contact.eyebrow}</p>
-      <h2 id="contact-title">{contact.titleLine1}<br />{contact.titleLine2} <span>{contact.titleAccent}</span></h2>
-      <p>{contact.intro}</p>
-      <div className="contact-links"><ProfileLinks locale={locale} dict={dict} includeEmail /></div>
+      <h2 id="contact-title">{locale === "es" ? "Hablemos." : "Let’s talk."}</h2>
+      <p>{locale === "es" ? "Estoy abierto a oportunidades y colaboraciones en datos e IA." : "I’m open to opportunities and collaborations in data and AI."}</p>
+      <div className="contact-links"><ProfileLinks locale={locale} dict={dict} includeEmail={configured} /></div>
     </div>
-    <ContactForm locale={locale} configured={configured} publicEmail={profile.links.email} labels={labels} />
+    {configured ? <ContactForm locale={locale} configured={configured} publicEmail={profile.links.email} labels={labels} /> : <div className="contact-direct"><p>{locale === "es" ? "Escríbeme directamente." : "Reach me directly."}</p><a href={`mailto:${profile.links.email}`} className="button button-primary">{locale === "es" ? "Enviar correo" : "Email me"} <span aria-hidden="true">↗</span></a><a className="contact-address" href={`mailto:${profile.links.email}`}>{profile.links.email}</a></div>}
   </div></section>;
 }

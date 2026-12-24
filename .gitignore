@@ -40,3 +40,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local agent and visual-review artifacts
+/.agents/
+/.playwright-cli/
+/output/
+/Screenshot*.png
+/docs/

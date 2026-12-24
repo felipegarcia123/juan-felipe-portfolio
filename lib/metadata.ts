@@ -4,8 +4,7 @@ import { siteUrl } from "@/lib/site";
 
 /**
  * Canonical URL, hreflang alternates (with x-default → English) and Open Graph locales for a page.
- * Absolute URLs need a production origin, so canonical and alternates are only emitted when
- * SITE_URL (or the Vercel production domain) is configured.
+ * Canonical URLs, language alternates and Open Graph use the configured professional domain.
  */
 export function localizedPageMetadata(locale: Locale, path = "/"): Pick<Metadata, "metadataBase" | "alternates"> & {
   openGraph: { locale: string; alternateLocale: string[]; url?: string };

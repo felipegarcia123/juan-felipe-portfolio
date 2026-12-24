@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Header } from "@/components/Header";
+import { CreativeNavigation } from "@/components/sections/CreativeNavigation";
 import { Footer } from "@/components/Footer";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
 import { localizedPageMetadata } from "@/lib/metadata";
@@ -32,10 +32,17 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   if (!isLocale(lang)) notFound();
   const dict = getDictionary(lang);
   return (
-    <html lang={lang}>
+    <html lang={lang} data-theme="light" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var saved=null;try{saved=localStorage.getItem("portfolio-theme")}catch(e){}document.documentElement.dataset.theme=saved==="light"||saved==="dark"?saved:"light"})()`,
+          }}
+        />
+      </head>
       <body>
         <a className="skip-link" href="#main">{dict.a11y.skipToContent}</a>
-        <Header locale={lang} dict={dict} />
+        <CreativeNavigation locale={lang} dict={dict} />
         {children}
         <Footer locale={lang} dict={dict} />
       </body>

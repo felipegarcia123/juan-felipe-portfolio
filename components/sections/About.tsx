@@ -1,6 +1,6 @@
-import { technologyGroups } from "@/data/profile";
-import { TechItem } from "@/components/TechIcon";
 import type { Dictionary } from "@/lib/i18n";
+import Image from "next/image";
+import { profile } from "@/data/profile";
 
 export function About({ dict }: { dict: Dictionary }) {
   const { about } = dict;
@@ -8,17 +8,21 @@ export function About({ dict }: { dict: Dictionary }) {
     <section id="about" className="section about" aria-labelledby="about-title">
       <div className="container">
         <div className="about-grid">
-          <div><p className="eyebrow">{about.eyebrow}</p><h2 id="about-title">{about.titleLine1}<br />{about.titleLine2}</h2><p className="about-location">{about.location}</p></div>
-          <div className="about-copy">{about.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>
-        </div>
-        <div className="about-toolkit" aria-labelledby="toolkit-title">
-          <div className="section-heading"><div><p className="eyebrow">{about.toolkitEyebrow}</p><h3 id="toolkit-title">{about.toolkitTitle}</h3></div><p>{about.toolkitIntro}</p></div>
-          <div className="toolkit-grid">{technologyGroups.map((group) => (
-            <div key={group.key}>
-              <h4>{dict.toolkit.groups[group.key]}</h4>
-              <ul className="toolkit-list">{group.items.map((item) => <li key={item}><TechItem name={item} /></li>)}</ul>
+          <figure className="about-portrait">
+            <Image
+              src="/images/IMG_9622.jpg"
+              alt={profile.name}
+              width={1169}
+              height={1465}
+              sizes="(max-width: 760px) 100vw, (max-width: 1100px) 40vw, 420px"
+            />
+          </figure>
+          <div className="about-content">
+            <div className="about-heading">
+              <h2 id="about-title">{dict.nav.about}</h2>
             </div>
-          ))}</div>
+            <div className="about-copy">{about.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>
+          </div>
         </div>
       </div>
     </section>

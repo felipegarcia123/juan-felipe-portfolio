@@ -16,7 +16,7 @@ type ExperienceCopy = {
   startLabel: string;
   endLabel: string;
   highlights: string[];
-  metricLabels: string[][];
+  metricLabels: string[];
   focus: { title: string; description: string };
 };
 
@@ -25,7 +25,7 @@ export type Experience = {
   role: string;
   start: string;
   end: string;
-  metrics: { value: string; unit: string }[];
+    metrics: { value: string; unit: string; icon: "time" | "place" }[];
   logo?: ExperienceLogo;
   copy: Record<Locale, ExperienceCopy>;
 };
@@ -37,8 +37,8 @@ const experience: Experience[] = [
     start: "2026-01",
     end: "2026-07",
     metrics: [
-      { value: "≈35", unit: "%" },
-      { value: "900", unit: "+" },
+      { value: "35", unit: "%", icon: "time" },
+      { value: "900", unit: "+", icon: "place" },
     ],
     copy: {
       en: {
@@ -47,11 +47,11 @@ const experience: Experience[] = [
         startLabel: "Jan 2026",
         endLabel: "Jul 2026",
         highlights: [
-          "Automated an equipment inventory workflow, reducing inventory management time by approximately 35%.",
-          "Built an application for management, monitoring and statistical analysis supporting network operations across more than 900 municipalities.",
-          "Supported daily Network Operations Center (NOC) activities, including monitoring and management of telecommunications infrastructure.",
+          "Automated network equipment inventory queries with Python and SSH, reducing inventory management time by approximately 35%.",
+          "Deployed the tool on a company Linux server and connected it to a frontend and backend for employee use.",
+          "Prepared Excel serial-number reports for selected equipment and supported NOC monitoring and reporting.",
         ],
-        metricLabels: [["reduction in inventory", "management time"], ["municipalities supported"]],
+        metricLabels: ["approximate reduction in inventory management time", "municipalities in the operations context"],
         focus: { title: "Operations Analytics", description: "Management, monitoring and statistical analysis" },
       },
       es: {
@@ -60,11 +60,11 @@ const experience: Experience[] = [
         startLabel: "Ene 2026",
         endLabel: "Jul 2026",
         highlights: [
-          "Automaticé el flujo de inventario de equipos, reduciendo el tiempo de gestión del inventario aproximadamente en un 35%.",
-          "Desarrollé un aplicativo de gestión, monitoreo y análisis estadístico que soporta operaciones de red en más de 900 municipios.",
-          "Apoyé la operación diaria del Network Operations Center (NOC), incluyendo el monitoreo y la gestión de infraestructura de telecomunicaciones.",
+          "Automaticé consultas del inventario de equipos de red con Python y SSH, reduciendo aproximadamente un 35% el tiempo de gestión del inventario.",
+          "Desplegué la herramienta en un servidor Linux de la compañía y la conecté con un frontend y backend para uso de empleados.",
+          "Preparé reportes Excel de seriales para equipos seleccionados y apoyé el monitoreo y los informes del NOC.",
         ],
-        metricLabels: [["menos tiempo en la gestión", "del inventario"], ["municipios soportados"]],
+        metricLabels: ["reducción aproximada del tiempo de gestión de inventario", "municipios en el ámbito de operaciones"],
         focus: { title: "Analítica de operaciones", description: "Gestión, monitoreo y análisis estadístico" },
       },
     },

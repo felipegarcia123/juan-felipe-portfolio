@@ -5,6 +5,7 @@ import { localePath, type Dictionary, type Locale } from "@/lib/i18n";
 import { ProjectMedia } from "./ProjectMedia";
 import { ProjectMetrics } from "./ProjectMetrics";
 import { ProjectTechnologies } from "./ProjectTechnologies";
+import { TechItem } from "@/components/TechIcon";
 
 type ContentSection = {
   id: string;
@@ -55,7 +56,7 @@ export function CaseStudy({ project, locale, dict }: { project: Project; locale:
             {project.status && <div><dt>{labels.glance.status}</dt><dd>{project.status}</dd></div>}
             {project.period && <div><dt>{labels.glance.period}</dt><dd>{project.period}</dd></div>}
             {project.featured && <div><dt>{labels.glance.type}</dt><dd>{labels.featured}</dd></div>}
-            {project.technologies?.length ? <div><dt>{labels.glance.stack}</dt><dd>{project.technologies.join(" · ")}</dd></div> : null}
+            {project.technologies?.length ? <div><dt>{labels.glance.stack}</dt><dd className="case-glance-stack">{project.technologies.map((technology) => <TechItem key={technology} name={technology}/>)}</dd></div> : null}
           </dl>
           {highlights.length ? (
             <div className="case-highlights">
@@ -104,7 +105,7 @@ export function CaseStudy({ project, locale, dict }: { project: Project; locale:
             )}
             {project.insights?.length ? <ul className="case-insights">{project.insights.map((insight) => <li key={insight}>{insight}</li>)}</ul> : null}
           </section>}
-          {project.technologies?.length ? <section id="technology" aria-labelledby="technology-title"><h2 id="technology-title">{labels.sections.technology}</h2><ProjectTechnologies technologies={project.technologies} label={labels.technologiesLabel(project.title)} withIcons /></section> : null}
+          {project.technologies?.length ? <section id="technology" aria-labelledby="technology-title"><h2 id="technology-title">{labels.sections.technology}</h2><ProjectTechnologies technologies={project.technologies} label={labels.technologiesLabel(project.title)} /></section> : null}
           {project.limitations?.length ? <section id="limitations" aria-labelledby="limitations-title"><h2 id="limitations-title">{labels.sections.limitations}</h2><ul className="case-limitations">{project.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}</ul></section> : null}
           <section id="repository" className="repository-panel" aria-labelledby="repository-title">
             <p className="eyebrow">{labels.sourceEyebrow}</p><h2 id="repository-title">{labels.repositoryTitle}</h2>

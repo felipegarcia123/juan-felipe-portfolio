@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/i18n/config";
 // `email` is the public address; the contact form's private inbox is CONTACT_TO_EMAIL (server env).
 // CV files live in public/cv/ and are checked at build time (see lib/cv.ts).
 export const profile = {
-  name: "Juan Felipe García",
+  name: "Juan Felipe García García",
   links: {
     github: "https://github.com/felipegarcia123",
     linkedin: "https://www.linkedin.com/in/juan-felipe-garc%C3%ADa-garc%C3%ADa-9a167912a/",
