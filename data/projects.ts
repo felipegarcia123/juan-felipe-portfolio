@@ -505,6 +505,240 @@ const sources: ProjectSource[] = [
       },
     },
   },
+  {
+    slug: "fraudstream",
+    title: "FraudStream ML",
+    repositoryUrl: `${github}/FraudStreamML`,
+    featured: true,
+    technologies: ["Python 3.12", "pandas", "scikit-learn", "Pandera", "FastAPI", "PostgreSQL 17", "Psycopg", "Docker Compose", "uv", "pytest", "Ruff", "GitHub Actions"],
+    heroImage: { src: "/projects/fraudstream/dashboard.png", width: 3380, height: 1586, tone: "dark" },
+    copy: {
+      en: {
+        category: "Data Science & ML · Fraud detection · MLOps",
+        description: "A reproducible fraud scoring workflow that carries synthetic PaySim transactions through temporal evaluation, online and batch inference, persistence and drift checks.",
+        status: "Local inference, batch and monitoring pipeline",
+        notice: "Portfolio engineering project using synthetic PaySim transactions. It is not a deployed bank fraud service, and the frozen model bundle is not distributed in the repository.",
+        overview: [
+          "FraudStream ML demonstrates the lifecycle of a transaction fraud model: validate the source data, preserve a reproducible snapshot, train and freeze a model with time-aware evaluation, score transactions online or in batches, and inspect distribution changes.",
+          "The project uses PaySim, a simulator of financial transactions. Local inference, batch, monitoring and PostgreSQL persistence have been exercised with synthetic data; Docker Compose, a local scheduler and GitHub Actions checks are included.",
+        ],
+        problem: [
+          "A fraud score is only useful when its inputs and model can be traced, the test set remains protected from model selection, and inference outputs can be inspected later. This project makes those steps explicit while keeping the demo clearly separate from real financial operations.",
+        ],
+        solution: [
+          "The pipeline validates PaySim data in blocks, records hashed snapshots, builds features without labels or policy signals, and uses chronological train, validation and held-out test periods. Candidate selection and the threshold are frozen before the test split is opened.",
+          "A shared scoring contract supports the FastAPI endpoint and an idempotent CSV batch flow. Verified predictions can be written transactionally to PostgreSQL, while scheduled checks compare incoming data and scores with a training reference.",
+        ],
+        architecture: [
+          { title: "Source and data contracts", description: "A PaySim CSV is checked in blocks with Pandera contracts and profiling. A reproducible snapshot and SHA-256 manifests preserve the source used by the run." },
+          { title: "Features and temporal splits", description: "Transaction features are separated from labels and policy signals, then divided by simulation step into train (1–520), validation (521–631) and held-out test (632–743)." },
+          { title: "Model selection and frozen artifacts", description: "Experiments are selected using validation metrics. The chosen HistGradientBoosting model uses the `without_step` feature variant; model artifacts remain local and are not shipped in Git." },
+          { title: "Online and batch inference", description: "FastAPI exposes `POST /v1/score`. Batch scoring reads CSV rows with `record_id,type,amount`, uses stable identifiers and hashes, and supports idempotent retries." },
+          { title: "Prediction store", description: "A versioned PostgreSQL schema stores verified predictions with transactional writes and foreign-key integrity. The repository limits this integration path to demonstrations and test databases." },
+          { title: "Monitoring and operation", description: "A local scheduler runs synthetic-input checks hourly and monitoring daily. PSI for amounts and scores, categorical distance and alert rate are compared with a training reference; batches under 1,000 rows are marked insufficient." },
+        ],
+        methodology: [
+          { title: "Dataset coverage", description: "The PaySim snapshot contains 6,362,620 simulated transactions. The temporal split assigns 6,082,007 rows to training, 191,147 to validation and 89,466 to the reserved test period." },
+          { title: "Leakage-aware selection", description: "Features and policy signals are kept separate from labels; model and threshold selection use validation only. The held-out test is evaluated once after the selection is frozen." },
+          { title: "Metric choice", description: "Average Precision is reported for the highly imbalanced classification task alongside precision, recall and F1 at the threshold selected in validation." },
+          { title: "Automated checks", description: "The repository includes unit and PostgreSQL integration tests, Ruff checks, lockfile validation and GitHub Actions CI. Integration tests use a separate disposable database." },
+        ],
+        metrics: [
+          { value: "6,362,620", label: "synthetic PaySim transactions" },
+          { value: "0.3560", label: "Average Precision · held-out test", highlight: true },
+          { value: "74.07%", label: "precision · held-out test" },
+          { value: "23.96%", label: "recall · held-out test" },
+          { value: "36.21%", label: "F1 · held-out test" },
+        ],
+        resultsNote: "These are frozen historical metrics on synthetic PaySim data, not live operating results or expected performance at a financial institution. Risk score is not a calibrated probability.",
+        insights: [
+          "The test split contains 89,466 transactions from later simulation steps and is kept out of model and threshold selection.",
+          "At the validation-selected threshold, test precision is 74.07% and recall is 23.96%; the model does not detect every fraudulent transaction.",
+          "The full dataset has 8,213 simulated frauds (about 0.129% prevalence), and prevalence changes across temporal segments.",
+        ],
+        limitations: [
+          "PaySim is synthetic and does not represent a bank’s customers, fraud patterns or operational performance.",
+          "The trained bundle and source snapshot are local artifacts, not included in the public repository; a real inference run requires the documented verified bundle.",
+          "There are no delayed operational labels or production measurements. Drift signals do not by themselves prove a loss in model performance.",
+          "The monitoring reference is a deterministic in-sample sample from training. PSI and related comparisons indicate distribution change, not causal impact.",
+          "The scheduler is local and runs only while its process and dependencies are available; it is not a managed cloud service.",
+          "The GitHub Actions workflow validates code and tests; it does not deploy the service or consume the private model bundle.",
+        ],
+        heroImage: {
+          alt: "FraudStream ML local risk desk: FastAPI readiness, the frozen HistGradientBoosting selection and historical PaySim test metrics for average precision, precision and recall.",
+          caption: "Authentic local project capture. The API status is local, and the displayed model metrics are a frozen synthetic benchmark rather than live financial results.",
+        },
+      },
+      es: {
+        category: "Ciencia de datos y ML · Detección de fraude · MLOps",
+        description: "Flujo reproducible de scoring de fraude que lleva transacciones sintéticas de PaySim por evaluación temporal, inferencia online y batch, persistencia y monitoreo de drift.",
+        status: "Pipeline local de inferencia, lotes y monitoreo",
+        notice: "Proyecto de ingeniería de portafolio con transacciones sintéticas PaySim. No es un servicio bancario de fraude desplegado y el bundle congelado del modelo no se distribuye en el repositorio.",
+        overview: [
+          "FraudStream ML muestra el ciclo de vida de un modelo de fraude transaccional: validar la fuente, conservar un snapshot reproducible, entrenar y congelar un modelo con evaluación temporal, puntuar transacciones online o por lotes y observar cambios en las distribuciones.",
+          "El proyecto usa PaySim, un simulador de transacciones financieras. Se han ejercitado localmente la inferencia, los lotes, el monitoreo y la persistencia en PostgreSQL con datos sintéticos; también incluye Docker Compose, un scheduler local y validaciones en GitHub Actions.",
+        ],
+        problem: [
+          "Un score de fraude solo es útil si se pueden rastrear sus entradas y el modelo, mantener el conjunto de prueba fuera de la selección y revisar después las salidas de inferencia. El proyecto hace explícitos esos pasos y separa la demostración de una operación financiera real.",
+        ],
+        solution: [
+          "El pipeline valida PaySim por bloques, registra snapshots con hashes, crea variables sin etiquetas ni señales de política y separa los datos cronológicamente por paso de simulación. La selección de candidatos y el umbral se congelan antes de abrir el conjunto de prueba.",
+          "Un contrato común de scoring alimenta el endpoint FastAPI y un flujo batch idempotente con CSV. Las predicciones verificadas se pueden escribir de forma transaccional en PostgreSQL, mientras que las revisiones programadas comparan datos y scores entrantes con una referencia de entrenamiento.",
+        ],
+        architecture: [
+          { title: "Fuente y contratos de datos", description: "Un CSV de PaySim se valida por bloques con contratos de Pandera y perfilado. Un snapshot reproducible y manifiestos SHA-256 conservan la fuente utilizada por la ejecución." },
+          { title: "Variables y divisiones temporales", description: "Las variables transaccionales se separan de etiquetas y señales de política; luego se dividen por paso de simulación en entrenamiento (1–520), validación (521–631) y prueba reservada (632–743)." },
+          { title: "Selección del modelo y artefactos congelados", description: "Los experimentos se eligen con métricas de validación. El modelo HistGradientBoosting seleccionado usa la variante de variables `without_step`; los artefactos del modelo permanecen locales y no se publican en Git." },
+          { title: "Inferencia online y batch", description: "FastAPI expone `POST /v1/score`. El scoring batch lee filas CSV con `record_id,type,amount`, usa identificadores estables y hashes, y permite reintentos idempotentes." },
+          { title: "Prediction Store", description: "Un esquema versionado de PostgreSQL guarda predicciones verificadas con escrituras transaccionales e integridad referencial. El repositorio limita este flujo de integración a demostraciones y bases de prueba." },
+          { title: "Monitoreo y operación", description: "Un scheduler local revisa entradas sintéticas cada hora y ejecuta monitoreo diario. PSI de montos y scores, distancia categórica y tasa de alertas se comparan con una referencia de entrenamiento; los lotes menores de 1.000 filas se marcan como insuficientes." },
+        ],
+        methodology: [
+          { title: "Cobertura del dataset", description: "El snapshot PaySim contiene 6.362.620 transacciones simuladas. La división temporal asigna 6.082.007 filas a entrenamiento, 191.147 a validación y 89.466 al periodo de prueba reservado." },
+          { title: "Selección con control de fuga", description: "Las variables y señales de política se mantienen separadas de las etiquetas; el modelo y el umbral se seleccionan solo con validación. La prueba reservada se evalúa una vez congelada la selección." },
+          { title: "Elección de métricas", description: "Se reporta Average Precision para la clasificación altamente desbalanceada junto con precisión, recall y F1 al umbral elegido en validación." },
+          { title: "Validaciones automatizadas", description: "El repositorio incluye pruebas unitarias y de integración con PostgreSQL, revisiones de Ruff, validación del lockfile y CI con GitHub Actions. Las pruebas de integración usan una base separada y descartable." },
+        ],
+        metrics: [
+          { value: "6.362.620", label: "transacciones sintéticas PaySim" },
+          { value: "0,3560", label: "Average Precision · prueba reservada", highlight: true },
+          { value: "74,07%", label: "precisión · prueba reservada" },
+          { value: "23,96%", label: "recall · prueba reservada" },
+          { value: "36,21%", label: "F1 · prueba reservada" },
+        ],
+        resultsNote: "Son métricas históricas congeladas sobre datos sintéticos PaySim, no resultados operativos ni un pronóstico para una entidad financiera. El risk score no es una probabilidad calibrada.",
+        insights: [
+          "La partición de prueba contiene 89.466 transacciones de pasos posteriores de simulación y se mantiene fuera de la selección del modelo y del umbral.",
+          "Con el umbral elegido en validación, la prueba obtiene 74,07% de precisión y 23,96% de recall; el modelo no detecta todas las transacciones fraudulentas.",
+          "El dataset completo tiene 8.213 fraudes simulados (prevalencia aproximada de 0,129%) y la prevalencia varía entre segmentos temporales.",
+        ],
+        limitations: [
+          "PaySim es sintético y no representa clientes, patrones de fraude ni operación de un banco.",
+          "El bundle entrenado y el snapshot fuente son artefactos locales y no están en el repositorio público; una inferencia real requiere el bundle verificado que documenta el proyecto.",
+          "No hay etiquetas operativas diferidas ni mediciones de producción. Las señales de drift no prueban por sí solas una caída del desempeño.",
+          "La referencia de monitoreo es una muestra determinista in-sample de entrenamiento. PSI y las comparaciones relacionadas indican cambio de distribución, no impacto causal.",
+          "El scheduler es local y funciona mientras su proceso y dependencias estén disponibles; no es un servicio cloud administrado.",
+          "GitHub Actions valida código y pruebas; no despliega el servicio ni consume el bundle privado del modelo.",
+        ],
+        heroImage: {
+          alt: "Risk desk local de FraudStream ML: estado de disponibilidad de FastAPI, selección congelada de HistGradientBoosting y métricas históricas de prueba PaySim para average precision, precisión y recall.",
+          caption: "Captura auténtica del proyecto local. El estado de API es local y las métricas del modelo corresponden a un benchmark sintético congelado, no a resultados financieros en vivo.",
+        },
+      },
+    },
+  },
+  {
+    slug: "merquia",
+    title: "Merquia",
+    repositoryUrl: `${github}/Merqia`,
+    featured: true,
+    technologies: ["Next.js", "TypeScript", "FastAPI", "Python", "PostgreSQL", "Neon", "Vercel", "OpenAI API"],
+    heroImage: { src: "/projects/merquia/dashboard.png", width: 3380, height: 1946, tone: "light" },
+    copy: {
+      en: {
+        category: "Retail operations · Product engineering",
+        description: "A modular point-of-sale and business analytics MVP for managing sales, inventory, purchasing, suppliers, prices, cash and reports.",
+        status: "MVP with a synthetic supermarket demo scenario",
+        notice: "The project repository documents a single supermarket demonstration backed by synthetic data. Its figures are not results from a live merchant.",
+        overview: [
+          "Merquia brings day-to-day retail operations into one product surface: point-of-sale sales, product and price management, stock, purchases and suppliers, cash control, reports and a commercial AI assistant. Its modules are aimed at adapting the workflow to different small businesses.",
+          "The current repository validates one supermarket scenario with synthetic demonstration data. It keeps the original historical database and its backups separate from the public demo environment.",
+        ],
+        problem: [
+          "Small merchants often manage selling, stock, purchasing, cash and reporting across disconnected tools. Merquia explores a single operational workflow where transactions update the product’s business view and the reporting layer can answer practical questions from the same demonstration scenario.",
+        ],
+        solution: [
+          "The interface groups sales and point-of-sale workflows with inventory, purchases, suppliers, price management, cash and reports. The captured product also exposes a read-only AI conversation area for commercial questions based on demonstration aggregates.",
+          "The product is structured as a reusable commerce MVP rather than a bespoke interface for one named shop. The present validated scenario is still a single supermarket, so onboarding other commerce types requires configuration and validation in their own workflows.",
+        ],
+        architecture: [
+          { title: "Frontend", description: "A Next.js and TypeScript application presents the sales, inventory, purchasing, supplier, cash, reporting and AI surfaces. The repository documents a public frontend deployment configuration on Vercel." },
+          { title: "Backend API", description: "A FastAPI service provides the application backend. The documented deployment keeps it private behind Vercel Services rather than exposing direct browser access to the backend." },
+          { title: "Data layer", description: "PostgreSQL is used through Neon for the isolated demo environment. The README documents encrypted PostgreSQL connections with `NullPool`, session state in Neon, and separation from the original historical database and backups." },
+          { title: "AI insight flow", description: "The assistant is constrained to read-only tools and synthetic aggregates. The repository includes an evaluation script for ten allowed questions with a cost limit; it does not grant the model direct transactional write access." },
+        ],
+        methodology: [
+          { title: "Demonstration scenario", description: "The documented scenario contains 7,676 products with barcodes and 60 consecutive days of simulated commercial activity, from October 12 to December 10, 2026." },
+          { title: "Commercial reporting checks", description: "A daily report validation script reconciles 60 reports, while a separate contract check verifies the commercial calculation logic." },
+          { title: "AI question checks", description: "A local evaluation script runs ten authorized business questions with a cost bound. A separate desktop and mobile UI script checks the MVP without creating transactions." },
+          { title: "Isolation before release", description: "The README requires loading a clean demo scenario and configuring deployment secrets before publication; credentials and the original database remain outside the exported demo data." },
+        ],
+        metrics: [
+          { value: "7,676", label: "products in the demo catalog" },
+          { value: "6,495", label: "tickets across 60 demo days" },
+          { value: "COP 147.48M", label: "net sales in the demo scenario" },
+          { value: "COP 36.46M", label: "gross profit in the demo scenario" },
+        ],
+        resultsNote: "All figures come from the repository’s simulated supermarket scenario. They are demo indicators, not observed revenue, verified stock or outcomes at a real business.",
+        insights: [
+          "The README records COP 147,726,066 gross sales, COP 147,481,966 net sales and COP 36,459,863 gross profit for the scenario.",
+          "Across the 60 documented cash closings, the reported difference is zero. The starting inventory is an assumption, so inventory capital and coverage are demonstration indicators, not evidence of physical stock.",
+          "The captured AI area labels its data as demonstration data and its tools as read-only; the README also limits its evaluation to a set of authorized questions.",
+        ],
+        limitations: [
+          "The public repository’s validated scenario covers one supermarket, not a live multi-merchant rollout. Adapting the product to another type of commerce needs its own configuration and verification.",
+          "Sales, inventory, cash and AI examples use synthetic demonstration data. They do not describe the original merchant’s actual performance or stock.",
+          "The README distinguishes the public demo database from the original historical database and its backups; production access and secrets require explicit deployment configuration.",
+          "The AI evaluation is bounded to ten authorized questions and aggregated demo data. It does not establish reliable answers for every merchant question or write transactions.",
+        ],
+        heroImage: {
+          alt: "Merquia point-of-sale interface with navigation for sales, inventory, purchases, suppliers, cash and reports, plus a commercial AI conversation identified as demonstration data.",
+          caption: "Authentic product capture. The visible AI response and commercial figures are explicitly labeled as synthetic demonstration data.",
+        },
+      },
+      es: {
+        category: "Operación comercial · Ingeniería de producto",
+        description: "MVP modular de punto de venta y analítica comercial para gestionar ventas, inventario, compras, proveedores, precios, caja e informes.",
+        status: "MVP con escenario de demostración de supermercado",
+        notice: "El repositorio documenta un único escenario de demostración de supermercado con datos sintéticos. Sus cifras no son resultados de un comercio en operación.",
+        overview: [
+          "Merquia reúne operaciones cotidianas de comercio en una misma experiencia: ventas en punto de venta, gestión de productos y precios, inventario, compras y proveedores, control de caja, informes y un asistente de IA comercial. Sus módulos buscan adaptar el flujo de trabajo a distintos comercios pequeños.",
+          "El repositorio actual valida un escenario de supermercado con datos sintéticos de demostración. La base histórica original y sus respaldos se mantienen separados del entorno de demo público.",
+        ],
+        problem: [
+          "Los comercios pequeños suelen manejar ventas, existencias, compras, caja e informes en herramientas desconectadas. Merquia explora un flujo operativo único donde las transacciones actualizan la vista comercial del producto y la capa de informes puede responder preguntas prácticas sobre el mismo escenario de demostración.",
+        ],
+        solution: [
+          "La interfaz agrupa ventas y punto de venta con inventario, compras, proveedores, gestión de precios, caja e informes. La captura del producto también muestra un espacio de conversación con IA de solo lectura para preguntas comerciales basadas en agregados de demostración.",
+          "El producto se estructura como un MVP de comercio reutilizable, en lugar de una interfaz hecha para un único establecimiento identificado. El escenario validado actualmente sigue siendo un solo supermercado; adaptar otros tipos de comercio requiere configuración y validación en sus propios flujos.",
+        ],
+        architecture: [
+          { title: "Frontend", description: "Una aplicación con Next.js y TypeScript presenta las áreas de ventas, inventario, compras, proveedores, caja, informes e IA. El repositorio documenta una configuración de frontend público en Vercel." },
+          { title: "API backend", description: "Un servicio FastAPI funciona como backend de la aplicación. El despliegue documentado lo mantiene privado detrás de Vercel Services, en lugar de exponer el backend directamente al navegador." },
+          { title: "Capa de datos", description: "PostgreSQL se usa mediante Neon para el entorno aislado de demostración. El README documenta conexiones PostgreSQL cifradas con `NullPool`, estado de sesión en Neon y separación de la base histórica original y sus respaldos." },
+          { title: "Flujo de consultas con IA", description: "El asistente está limitado a herramientas de solo lectura y agregados sintéticos. El repositorio incluye una evaluación de diez preguntas autorizadas con límite de costo; el modelo no recibe acceso directo para escribir transacciones." },
+        ],
+        methodology: [
+          { title: "Escenario de demostración", description: "El escenario documentado contiene 7.676 productos con códigos de barras y 60 días consecutivos de actividad comercial simulada, del 12 de octubre al 10 de diciembre de 2026." },
+          { title: "Validaciones de informes comerciales", description: "Un script de validación de informes diarios concilia 60 informes y una comprobación separada del contrato verifica la lógica de cálculo comercial." },
+          { title: "Comprobación de preguntas de IA", description: "Un script local evalúa diez preguntas de negocio autorizadas con un límite de costo. Otro script de interfaz revisa el MVP en escritorio y móvil sin crear transacciones." },
+          { title: "Aislamiento previo a publicación", description: "El README exige cargar un escenario de demo limpio y configurar secretos de despliegue antes de publicar; las credenciales y la base original no forman parte de los datos exportados de demostración." },
+        ],
+        metrics: [
+          { value: "7.676", label: "productos del catálogo demo" },
+          { value: "6.495", label: "tickets en 60 días de demo" },
+          { value: "COP 147,48 M", label: "ventas netas del escenario demo" },
+          { value: "COP 36,46 M", label: "utilidad bruta del escenario demo" },
+        ],
+        resultsNote: "Todas las cifras provienen del escenario simulado de supermercado documentado en el repositorio. Son indicadores de demostración, no ingresos observados, existencias verificadas ni resultados de un negocio real.",
+        insights: [
+          "El README registra COP 147.726.066 en ventas brutas, COP 147.481.966 en ventas netas y COP 36.459.863 de utilidad bruta para el escenario.",
+          "En los 60 cierres de caja documentados, la diferencia reportada es cero. El inventario inicial es un supuesto; por eso el capital y la cobertura de inventario son indicadores de demostración, no prueba de existencias físicas.",
+          "La sección de IA de la captura identifica sus datos como demostración y sus herramientas como de solo lectura; el README también limita su evaluación a un conjunto de preguntas autorizadas.",
+        ],
+        limitations: [
+          "El escenario validado en el repositorio público cubre un supermercado, no un despliegue real para varios comercios. Adaptarlo a otro tipo de comercio requiere configuración y verificación propias.",
+          "Los ejemplos de ventas, inventario, caja e IA usan datos sintéticos de demostración. No describen el desempeño real ni las existencias del comercio original.",
+          "El README separa la base pública de demostración de la base histórica original y sus respaldos; el acceso de producción y los secretos requieren configuración explícita de despliegue.",
+          "La evaluación de IA se limita a diez preguntas autorizadas y agregados demo. No demuestra respuestas confiables para cualquier consulta comercial ni escribe transacciones.",
+        ],
+        heroImage: {
+          alt: "Interfaz de punto de venta de Merquia con navegación de ventas, inventario, compras, proveedores, caja e informes, además de una conversación de IA comercial identificada como datos de demostración.",
+          caption: "Captura auténtica del producto. La respuesta visible de IA y las cifras comerciales están identificadas como datos sintéticos de demostración.",
+        },
+      },
+    },
+  },
 ];
 
 type SectionKey = keyof ProjectCopy;

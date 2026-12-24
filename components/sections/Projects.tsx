@@ -1,35 +1,20 @@
-import { getFeaturedProject, getMoreProjects } from "@/data/projects";
-import { FeaturedProject } from "@/components/projects/FeaturedProject";
-import { ProjectCard } from "@/components/projects/ProjectCard";
+import { flagshipProjects } from "@/data/showcase";
+import { ProjectExplorer, ShowcaseCard } from "@/components/sections/ProjectExplorer";
+import { TechnologyExplorer } from "@/components/sections/TechnologyExplorer";
 import type { Dictionary, Locale } from "@/lib/i18n";
 
-type Props = { locale: Locale; dict: Dictionary };
-
-export function SelectedWork({ locale, dict }: Props) {
-  const project = getFeaturedProject(locale);
-  if (!project) return null;
-  return (
-    <section id="projects" className="section projects" aria-labelledby="selected-work-title">
-      <div className="container">
-        <div className="section-heading">
-          <div><p className="eyebrow">{dict.projects.selectedEyebrow}</p><h2 id="selected-work-title">{dict.projects.selectedTitle}</h2></div>
-        </div>
-        <FeaturedProject project={project} locale={locale} dict={dict} />
-      </div>
-    </section>
-  );
+export function SelectedWork({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+  return <section id="projects" className="section selected-work" aria-labelledby="selected-work-title">
+    <div className="container">
+      <div className="section-heading selected-heading"><div><h2 id="selected-work-title">{dict.showcase.selectedTitle}</h2><p>{dict.showcase.selectedIntro}</p></div></div>
+      <div className="flagship-grid">{flagshipProjects.map((project, index) => <div className={`flagship-slot flagship-slot-${index + 1}`} key={project.id}><ShowcaseCard project={project} locale={locale} copyText={dict.showcase} githubLabel={dict.profile.github} newTabLabel={dict.a11y.newTab} idPrefix="project-" /></div>)}</div>
+    </div>
+  </section>;
 }
 
-export function MoreProjects({ locale, dict }: Props) {
-  return (
-    <section id="more-projects" className="section projects" aria-labelledby="more-projects-title">
-      <div className="container">
-        <div className="section-heading">
-          <div><p className="eyebrow">{dict.projects.moreEyebrow}</p><h2 id="more-projects-title">{dict.projects.moreTitle}</h2></div>
-          <p>{dict.projects.moreIntro}</p>
-        </div>
-        <div className="projects-grid">{getMoreProjects(locale).map((project) => <ProjectCard key={project.slug} project={project} locale={locale} dict={dict} />)}</div>
-      </div>
-    </section>
-  );
+export function MoreProjects({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+  return <>
+    <ProjectExplorer locale={locale} copyText={dict.showcase} githubLabel={dict.profile.github} newTabLabel={dict.a11y.newTab} />
+    <TechnologyExplorer locale={locale} copyText={dict.showcase} />
+  </>;
 }

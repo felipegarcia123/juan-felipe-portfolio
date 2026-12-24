@@ -1,9 +1,7 @@
-// Production origin used for canonical URLs, language alternates and Open Graph images.
-// Set SITE_URL (e.g. https://example.com) at build time. On Vercel, the project's production
-// domain is used when SITE_URL is absent. Without either, absolute URLs are omitted rather
-// than pointing at localhost or an invented domain.
+// Production origin used for canonical URLs, language alternates, sitemaps and Open Graph.
+// Keep the professional domain as the fallback; SITE_URL can still override it per environment.
 function resolveSiteUrl(): URL | undefined {
-  const raw = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+  const raw = process.env.SITE_URL || "https://felipegarcia.tech";
   if (!raw) return undefined;
   try {
     return new URL(raw);
